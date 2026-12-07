@@ -1,0 +1,44 @@
+$gitignore = @'
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build files
+dist/
+build/
+coverage/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Certificates and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Deployment archives
+*.zip
+
+# Local database testing files
+check-db.js
+
+# Backups and logs
+*.backup
+*.log
+npm-debug.log*
+
+# Local tools and system files
+.postman/
+.DS_Store
+Thumbs.db
+'@
+
+Set-Content -Path .gitignore -Value $gitignore
+# Local Postman workspace files
+postman/
