@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Play, Plus, Info, Check, Volume2, VolumeX } from 'lucide-react'
@@ -12,13 +13,19 @@ const ROTATE_MS = 7000
 export default function HeroBanner({ items = [] }) {
   const [index, setIndex] = useState(0)
   const [muted, setMuted] = useState(true)
+
   const navigate = useNavigate()
+
   const { isInList, toggleMyList } = useMyList()
   const { showToast } = useToast()
 
   useEffect(() => {
     if (items.length < 2) return
-    const timer = setInterval(() => setIndex((i) => (i + 1) % items.length), ROTATE_MS)
+
+    const timer = setInterval(() => {
+      setIndex((i) => (i + 1) % items.length)
+    }, ROTATE_MS)
+
     return () => clearInterval(timer)
   }, [items.length])
 
@@ -28,6 +35,24 @@ export default function HeroBanner({ items = [] }) {
 
   const movie = items[index]
   const saved = isInList(movie.id)
+
+  async function handleMyList() {
+    try {
+      const result = await toggleMyList(movie)
+
+      showToast(
+        result.action === 'removed'
+          ? 'Removed from My List'
+          : 'Added to My List',
+        'success'
+      )
+    } catch (error) {
+      showToast(
+        error.message || 'Unable to update My List',
+        'error'
+      )
+    }
+  }
 
   return (
     <div className="relative h-[78vh] sm:h-[90vh] w-full overflow-hidden">
@@ -64,35 +89,48 @@ export default function HeroBanner({ items = [] }) {
             <h1 className="font-display text-5xl sm:text-7xl text-white tracking-wide leading-[0.95] mb-4 drop-shadow-lg">
               {displayTitle(movie)}
             </h1>
+
             <div className="flex items-center gap-3 text-sm text-white/80 mb-4">
-              <span className="text-emerald-400 font-semibold">{rating(movie.vote_average)} Rating</span>
+              <span className="text-emerald-400 font-semibold">
+                {rating(movie.vote_average)} Rating
+              </span>
+
               <span>{year(movie.release_date)}</span>
+
               {movie.runtime ? <span>{runtime(movie.runtime)}</span> : null}
-              <span className="hidden sm:inline">{genreList(movie).slice(0, 2).join(' · ')}</span>
+
+              <span className="hidden sm:inline">
+                {genreList(movie).slice(0, 2).join(' · ')}
+              </span>
             </div>
-            <p className="text-white/85 text-base leading-relaxed line-clamp-3 mb-6">{movie.overview}</p>
+
+            <p className="text-white/85 text-base leading-relaxed line-clamp-3 mb-6">
+              {movie.overview}
+            </p>
 
             <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={() => navigate(`/watch/${movie.id}`)}
                 className="flex items-center gap-2 bg-white text-black font-semibold px-6 py-2.5 rounded-md hover:bg-white/85 transition-colors"
               >
-                <Play size={18} fill="currentColor" /> Play Now
+                <Play size={18} fill="currentColor" />
+                Play Now
               </button>
+
               <button
-                onClick={() => {
-                  toggleMyList(movie)
-                  showToast(saved ? 'Removed from My List' : 'Added to My List', 'success')
-                }}
+                onClick={handleMyList}
                 className="flex items-center gap-2 bg-white/15 backdrop-blur text-white font-medium px-5 py-2.5 rounded-md hover:bg-white/25 transition-colors border border-white/20"
               >
-                {saved ? <Check size={18} /> : <Plus size={18} />} My List
+                {saved ? <Check size={18} /> : <Plus size={18} />}
+                My List
               </button>
+
               <button
                 onClick={() => navigate(`/movie/${movie.id}`)}
                 className="flex items-center gap-2 bg-white/10 backdrop-blur text-white font-medium px-5 py-2.5 rounded-md hover:bg-white/20 transition-colors border border-white/10"
               >
-                <Info size={18} /> More Info
+                <Info size={18} />
+                More Info
               </button>
             </div>
           </motion.div>
@@ -107,13 +145,18 @@ export default function HeroBanner({ items = [] }) {
         >
           {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
         </button>
+
         <div className="flex gap-1.5">
           {items.map((it, i) => (
             <button
               key={it.id}
               onClick={() => setIndex(i)}
               aria-label={`Show slide ${i + 1}`}
-              className={`h-1 rounded-full transition-all duration-300 ${i === index ? 'w-6 bg-ember-bright' : 'w-3 bg-white/30'}`}
+              className={`h-1 rounded-full transition-all duration-300 ${
+                i === index
+                  ? 'w-6 bg-ember-bright'
+                  : 'w-3 bg-white/30'
+              }`}
             />
           ))}
         </div>
